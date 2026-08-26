@@ -699,22 +699,29 @@
   const UPI_ID = "adilshaikh.pbh@oksbi";
   const UPI_PAYEE_NAME = "The Adil Shaikh";
 
-  function buildUpiLink(amount, note){
-    return "upi://pay?pa=" + encodeURIComponent(UPI_ID) +
-           "&pn=" + encodeURIComponent(UPI_PAYEE_NAME) +
-           "&am=" + encodeURIComponent(amount) +
-           "&cu=INR&tn=" + encodeURIComponent(note);
-  }
-
-  document.querySelectorAll(".pay-btn").forEach(function(btn){
-    const link = buildUpiLink(btn.dataset.amount, btn.dataset.desc);
-    btn.setAttribute("href", link);
+  function buildUpiUrl(amount, desc) {
+  const params = new URLSearchParams({
+    pa: UPI_ID,
+    pn: "The Adil Shaikh",
+    am: amount,
+    cu: "INR",
+    tn: desc
   });
 
-  document.querySelectorAll(".qr-img").forEach(function(img){
-    const link = buildUpiLink(img.dataset.amount, img.dataset.desc);
-    img.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(link);
+  return `upi://pay?${params.toString()}`;
+}
+
+function buildQrUrl(amount, desc) {
+  return `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(buildUpiUrl(amount, desc))}`;
+}
+
+document.querySelectorAll(".qr-img").forEach(img => {
+  img.src = buildQrUrl(img.dataset.amount, img.dataset.desc);
+});
+
+document.querySelectorAll(".pay-btn").forEach(btn => {
+  btn.addEventListener("click", e => {
+    e.preventDefault();
+    window.location.href = buildUpiUrl(btn.dataset.amount, btn.dataset.desc);
   });
-</script>
-</body>
-</html>
+});
